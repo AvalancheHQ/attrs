@@ -1912,6 +1912,16 @@ def fields(cls):
     .. versionchanged:: 23.1.0 Add support for generic classes.
     .. versionchanged:: 26.1.0 Add support for instances.
     """
+    # Fast path: a plain class (the common case) is neither a generic alias
+    # nor an instance, so we can skip both `get_generic_base` and the
+    # `isinstance` check and go straight to the attribute lookup.
+    if cls.__class__ is type:
+        attrs = getattr(cls, "__attrs_attrs__", None)
+        if attrs is not None:
+            return attrs
+        msg = f"{cls!r} is not an attrs-decorated class."
+        raise NotAnAttrsClassError(msg)
+
     generic_base = get_generic_base(cls)
 
     if generic_base is None and not isinstance(cls, type):

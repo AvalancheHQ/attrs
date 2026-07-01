@@ -91,7 +91,7 @@ def asdict(
             value_type = type(v)
             if value_type in _ATOMIC_TYPES:
                 rv[a.name] = v
-            elif has(value_type):
+            elif getattr(value_type, "__attrs_attrs__", None) is not None:
                 rv[a.name] = asdict(
                     v,
                     recurse=True,
@@ -282,7 +282,7 @@ def astuple(
         if recurse is True:
             if value_type in _ATOMIC_TYPES:
                 rv.append(v)
-            elif has(value_type):
+            elif getattr(value_type, "__attrs_attrs__", None) is not None:
                 rv.append(
                     astuple(
                         v,

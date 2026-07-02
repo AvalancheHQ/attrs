@@ -1912,6 +1912,15 @@ def fields(cls):
     .. versionchanged:: 23.1.0 Add support for generic classes.
     .. versionchanged:: 26.1.0 Add support for instances.
     """
+    # Fast path for the overwhelmingly common case: a plain class that carries
+    # its own ``__attrs_attrs__``.  Such a class is a real ``type`` (so the
+    # instance branch below does not apply) and is not a specialized generic
+    # (so ``get_generic_base`` would return ``None`` anyway), which lets us
+    # skip the ``get_generic_base`` call entirely.
+    attrs = getattr(cls, "__attrs_attrs__", None)
+    if attrs is not None and isinstance(cls, type):
+        return attrs
+
     generic_base = get_generic_base(cls)
 
     if generic_base is None and not isinstance(cls, type):

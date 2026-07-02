@@ -79,6 +79,7 @@ def asdict(
     """
     attrs = fields(inst.__class__)
     rv = dict_factory()
+    atomic_types = _ATOMIC_TYPES
     for a in attrs:
         v = getattr(inst, a.name)
         if filter is not None and not filter(a, v):
@@ -89,9 +90,9 @@ def asdict(
 
         if recurse is True:
             value_type = type(v)
-            if value_type in _ATOMIC_TYPES:
+            if value_type in atomic_types:
                 rv[a.name] = v
-            elif has(value_type):
+            elif getattr(value_type, "__attrs_attrs__", None) is not None:
                 rv[a.name] = asdict(
                     v,
                     recurse=True,
@@ -274,15 +275,16 @@ def astuple(
     attrs = fields(inst.__class__)
     rv = []
     retain = retain_collection_types  # Very long. :/
+    atomic_types = _ATOMIC_TYPES
     for a in attrs:
         v = getattr(inst, a.name)
         if filter is not None and not filter(a, v):
             continue
         value_type = type(v)
         if recurse is True:
-            if value_type in _ATOMIC_TYPES:
+            if value_type in atomic_types:
                 rv.append(v)
-            elif has(value_type):
+            elif getattr(value_type, "__attrs_attrs__", None) is not None:
                 rv.append(
                     astuple(
                         v,
